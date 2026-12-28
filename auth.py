@@ -51,7 +51,7 @@ def authenticate(root):
     result = {"user": None}
     win = ctk.CTkToplevel(root)
     win.title("EthioMove | Sign in")
-    win.geometry("470x570")
+    win.geometry("480x690")
     win.resizable(False, False)
     win.configure(fg_color="#F3F6FA")
     win.transient(root)
@@ -96,6 +96,15 @@ def authenticate(root):
                             placeholder_text="Enter your password",
                             corner_radius=9, border_color="#DCE5EF")
     password.pack(fill="x", padx=24, pady=(5, 8))
+    password_visible = {"value": False}
+    def toggle_password():
+        password_visible["value"] = not password_visible["value"]
+        password.configure(show="" if password_visible["value"] else "•")
+        reveal.configure(text="Hide" if password_visible["value"] else "Show")
+    reveal = ctk.CTkButton(form, text="Show", width=64, height=26,
+                           fg_color="transparent", hover_color="#EEF3F8",
+                           text_color="#3478F6", command=toggle_password)
+    reveal.pack(anchor="e", padx=22, pady=(0, 4))
     msg = ctk.CTkLabel(form, text="", text_color="#C04444",
                        font=ctk.CTkFont(family="Segoe UI", size=10))
     msg.pack(anchor="w", padx=24, pady=(0, 2))
@@ -115,7 +124,7 @@ def authenticate(root):
         win.grab_release()
         win.destroy()
 
-    ctk.CTkButton(form, text="Sign in", height=43, corner_radius=10,
+    ctk.CTkButton(form, text="SIGN IN", height=46, corner_radius=10,
                   fg_color="#3478F6", hover_color="#2864D6",
                   font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
                   command=submit).pack(fill="x", padx=24, pady=(10, 22))
@@ -124,7 +133,7 @@ def authenticate(root):
     def register():
         dialog = ctk.CTkToplevel(win)
         dialog.title("Create passenger account")
-        dialog.geometry("430x560")
+        dialog.geometry("450x650")
         dialog.resizable(False, False)
         dialog.transient(win)
         dialog.grab_set()
@@ -141,6 +150,17 @@ def authenticate(root):
             entry = ctk.CTkEntry(dialog, height=38, show="•" if secret else "")
             entry.pack(fill="x", padx=24)
             fields[key] = entry
+            if secret:
+                visible = {"value": False}
+                def toggle(entry=entry, visible=visible, button=None):
+                    visible["value"] = not visible["value"]
+                    entry.configure(show="" if visible["value"] else "•")
+                    button.configure(text="Hide" if visible["value"] else "Show")
+                reveal = ctk.CTkButton(dialog, text="Show", width=64, height=24,
+                    fg_color="transparent", text_color="#3478F6",
+                    command=lambda e=entry, v=visible: toggle(e, v, reveal_button))
+                reveal.pack(anchor="e", padx=24)
+                reveal_button = reveal
 
         def save():
             try:
@@ -156,10 +176,10 @@ def authenticate(root):
         ctk.CTkButton(dialog, text="Create account", command=save,
                       height=42).pack(fill="x", padx=24, pady=22)
 
-    ctk.CTkButton(win, text="Create a passenger account",
+    ctk.CTkButton(win, text="CREATE A PASSENGER ACCOUNT",
                   fg_color="transparent", text_color="#3478F6",
                   hover_color="#E7EFFB", command=register
-                  ).pack(pady=15)
+                  ).pack(fill="x",padx=48,pady=(8,18))
     win.update_idletasks()
     x = max(0, (win.winfo_screenwidth() - win.winfo_width()) // 2)
     y = max(0, (win.winfo_screenheight() - win.winfo_height()) // 2)
@@ -177,6 +197,14 @@ def create_first_admin(root):
     for label,key,secret in [("Full name","name",False),("Username","username",False),("Email","email",False),("Phone","phone",False),("Password (8+ characters)","password",True)]:
         tk.Label(win,text=label,bg="#F3F6FA",fg="#192D45").pack(anchor="w",padx=24,pady=(12,2))
         e=tk.Entry(win,width=40,show="•" if secret else "");e.pack(padx=24,ipady=6);fields[key]=e
+        if secret:
+            visible={"value":False}
+            def toggle_password(entry=e,state=visible,button=None):
+                state["value"]=not state["value"]
+                entry.configure(show="" if state["value"] else "•")
+                button.configure(text="Hide" if state["value"] else "Show")
+            reveal=ttk.Button(win,text="Show",command=lambda entry=e,state=visible:toggle_password(entry,state,reveal))
+            reveal.pack(anchor="e",padx=24,pady=(2,0))
     result={"ok":False}
     def save():
         try:
